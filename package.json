@@ -12,14 +12,22 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@solidjs/web": "2.0.0-beta.14",
+    "@tursodatabase/sync-wasm": "0.6.1",
+    "drizzle-orm": "^0.45.2",
     "solid-js": "2.0.0-beta.14"
   },
   "devDependencies": {
+    "@iconify-json/ph": "^1.2.2",
+    "@unocss/preset-icons": "^66.7.2",
+    "@unocss/preset-mini": "^66.7.2",
+    "drizzle-kit": "^0.31.10",
     "typescript": "^6.0.3",
+    "unocss": "^66.7.2",
     "vite": "^8.0.16",
     "vite-plugin-solid": "3.0.0-next.5"
   }
