@@ -69,6 +69,22 @@ git submodule update --remote vendor/solid # pull newer 2.0 docs (tracks the `ne
   (`src/lib/reactive-root.ts`): `state/sync.ts` (sync controller) and `state/todos.ts` (optimistic
   store). Imperative guard reads inside the sync loop are wrapped in `untrack`.
 
+### Styling — UnoCSS, no stylesheet
+
+Styling is atomic UnoCSS (`@unocss/preset-mini`), configured in `uno.config.ts` and wired via
+`unocss/vite` in `vite.config.ts`; `main.tsx` imports `virtual:uno.css`. There is **no `index.css`** —
+don't add one. Conventions:
+
+- **Layout is inline utility classes** in the JSX; the few repeated multi-prop pieces
+  (`btn`/`btn-primary`/`btn-ghost`/`btn-danger`, `card`, `field`, `badge`, `stat`) are `shortcuts`
+  in `uno.config.ts`. Dark-palette tokens (`bg`, `panel`/`panel-2`, `default` border, `muted`,
+  `accent`, `info`, `warn`, `danger`) live in `theme.colors` — use `bg-panel`, `text-muted`, etc.
+- **Global base styles** (font, `color-scheme`, body bg, box-sizing, form `font: inherit`) are in the
+  `preflights` block of `uno.config.ts`, not a CSS file.
+- **Icons** are `@unocss/preset-icons` over the Phosphor collection (`@iconify-json/ph`): use
+  `i-ph-<name>` (e.g. `i-ph-trash`, `i-ph-arrows-clockwise`). Monochrome glyphs inherit `currentColor`,
+  so `text-*` tints them. Adding a new icon name just works as long as it exists in the `ph` set.
+
 ### Don't break the WASM boot
 
 Both are load-bearing — undoing either stops the database from starting:

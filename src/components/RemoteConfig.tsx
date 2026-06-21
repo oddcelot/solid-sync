@@ -15,43 +15,56 @@ export default function RemoteConfig() {
   };
 
   return (
-    <section class="remote">
-      <header class="remote-head" onClick={() => setOpen((v) => !v)}>
-        <h2>Turso Cloud</h2>
-        <span class="remote-state">{sync.remoteConfigured() ? "connected" : "not configured"}</span>
+    <section class="card p-4">
+      <header
+        class="flex items-center justify-between cursor-pointer"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <h2 class="m-0 text-base">Turso Cloud</h2>
+        <span class="text-[0.75rem] text-muted">
+          {sync.remoteConfigured() ? "connected" : "not configured"}
+        </span>
       </header>
 
       <Show when={open()}>
-        <form class="remote-form" onSubmit={save}>
-          <label>
+        <form class="flex flex-col gap-[0.6rem] mt-[0.8rem]" onSubmit={save}>
+          <label class="flex flex-col gap-[0.3rem] text-[0.78rem] text-muted">
             Database URL
             <input
+              class="field"
               type="text"
               placeholder="libsql://your-db.turso.io"
               value={url()}
               onInput={(e) => setUrl(e.currentTarget.value)}
             />
           </label>
-          <label>
+          <label class="flex flex-col gap-[0.3rem] text-[0.78rem] text-muted">
             Auth token
             <input
+              class="field"
               type="password"
               placeholder="eyJhbGci…"
               value={token()}
               onInput={(e) => setToken(e.currentTarget.value)}
             />
           </label>
-          <div class="remote-actions">
-            <button class="btn primary" type="submit">
+          <div class="flex gap-2">
+            <button class="btn btn-primary" type="submit">
+              <span class="i-ph-plugs-connected" />
               {sync.remoteConfigured() ? "Reconnect" : "Connect"}
             </button>
             <Show when={sync.remoteConfigured()}>
-              <button class="btn ghost danger" type="button" onClick={() => sync.configureRemote(null)}>
+              <button
+                class="btn btn-ghost btn-danger"
+                type="button"
+                onClick={() => sync.configureRemote(null)}
+              >
+                <span class="i-ph-plugs" />
                 Disconnect
               </button>
             </Show>
           </div>
-          <p class="remote-note">
+          <p class="text-[0.72rem] text-muted leading-[1.4] mt-[0.2rem] mb-0">
             Stored in this browser only. Saving reloads to open a fresh sync engine. Without a remote the
             app still works fully offline.
           </p>

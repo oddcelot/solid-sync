@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import solid from "vite-plugin-solid";
+import UnoCSS from "unocss/vite";
 
 // Turso's WASM build (@tursodatabase/sync-wasm) is compiled to
 // wasm32-wasip1-threads and spawns a worker that uses SharedArrayBuffer.
@@ -11,7 +12,7 @@ const crossOriginIsolation = {
 };
 
 export default defineConfig({
-  plugins: [solid()],
+  plugins: [UnoCSS(), solid()],
   server: { headers: crossOriginIsolation },
   preview: { headers: crossOriginIsolation },
   worker: { format: "es" },

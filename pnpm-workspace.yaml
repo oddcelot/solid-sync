@@ -1,3 +1,8 @@
+# esbuild (pulled in transitively by Vite + UnoCSS) ships prebuilt platform
+# binaries; allow its install script so pnpm's dep-verify gate doesn't block
+# `pnpm dev`/`typecheck`/`build`.
+allowBuilds:
+  esbuild: true
 # @tursodatabase/sync-wasm was built against the emnapi 1.8.x line. pnpm
 # otherwise resolves @napi-rs/wasm-runtime's "^1.5.0" range to 1.10.x, whose
 # worker-threadpool init is incompatible with the 1.8.1 copy the package pins
