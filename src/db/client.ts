@@ -77,6 +77,10 @@ async function openDb(): Promise<Database> {
     clientName: "solid-sync-web",
   });
 
+  // Mirrors src/db/schema.ts (the Drizzle source of truth). drizzle-kit can't
+  // migrate the in-browser WASM engine, so the boot DDL is applied here by hand
+  // — keep it in step with the schema when columns change (`pnpm db:generate`
+  // shows the canonical SQL).
   await db.exec(`
     CREATE TABLE IF NOT EXISTS todos (
       id         TEXT    PRIMARY KEY,

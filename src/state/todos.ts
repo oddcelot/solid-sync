@@ -1,25 +1,20 @@
 import { action, createOptimisticStore, refresh } from "solid-js";
+import { asc, desc, eq } from "drizzle-orm";
 import { detachedRoot } from "../lib/reactive-root";
 import { onRemoteChange } from "../lib/bus";
-import { getDb } from "../db/client";
+import { db } from "../db/orm";
+import { todos as todosTable, type Todo } from "../db/schema";
 import { onWriteCommitted } from "./sync";
 
-export type Todo = {
-  id: string;
-  title: string;
-  done: boolean;
-  created_at: number;
-  updated_at: number;
-};
-
-type Row = Omit<Todo, "done"> & { done: number };
+export type { Todo };
 
 async function loadTodos(): Promise<Todo[]> {
-  const db = await getDb();
-  const rows = (await db.all(
-    "SELECT id, title, done, created_at, updated_at FROM todos ORDER BY done ASC, created_at DESC",
-  )) as Row[];
-  return rows.map((r) => ({ ...r, done: !!r.done }));
+  // Drizzle maps the integer `done` column back to a boolean, so no manual
+  // row reshaping. Pending todos first (done asc), newest first within each.
+  return db
+    .select()
+    .from(todosTable)
+    .orderBy(asc(todosTable.done), desc(todosTable.createdAt));
 }
 
 function build() {
@@ -33,21 +28,13 @@ function build() {
     const text = title.trim();
     if (!text) return;
     const now = Date.now();
-    const todo: Todo = { id: crypto.randomUUID(), title: text, done: false, created_at: now, updated_at: now };
+    const todo: Todo = { id: crypto.randomUUID(), title: text, done: false, createdAt: now, updatedAt: now };
 
     setTodos((draft) => {
       draft.unshift(todo);
     });
 
-    const db = yield getDb();
-    yield db.run(
-      "INSERT INTO todos (id, title, done, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-      todo.id,
-      todo.title,
-      0,
-      now,
-      now,
-    );
+    yield db.insert(todosTable).values(todo);
 
     refresh(todos);
     onWriteCommitted();
@@ -60,13 +47,12 @@ function build() {
       const todo = draft.find((t) => t.id === id);
       if (todo) {
         todo.done = !todo.done;
-        todo.updated_at = now;
+        todo.updatedAt = now;
         nextDone = todo.done;
       }
     });
 
-    const db = yield getDb();
-    yield db.run("UPDATE todos SET done = ?, updated_at = ? WHERE id = ?", nextDone ? 1 : 0, now, id);
+    yield db.update(todosTable).set({ done: nextDone, updatedAt: now }).where(eq(todosTable.id, id));
 
     refresh(todos);
     onWriteCommitted();
@@ -78,8 +64,7 @@ function build() {
       if (i >= 0) draft.splice(i, 1);
     });
 
-    const db = yield getDb();
-    yield db.run("DELETE FROM todos WHERE id = ?", id);
+    yield db.delete(todosTable).where(eq(todosTable.id, id));
 
     refresh(todos);
     onWriteCommitted();
@@ -90,8 +75,7 @@ function build() {
       for (let i = draft.length - 1; i >= 0; i--) if (draft[i].done) draft.splice(i, 1);
     });
 
-    const db = yield getDb();
-    yield db.run("DELETE FROM todos WHERE done = 1");
+    yield db.delete(todosTable).where(eq(todosTable.done, true));
 
     refresh(todos);
     onWriteCommitted();
