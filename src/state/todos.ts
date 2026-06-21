@@ -34,7 +34,11 @@ function build() {
       draft.unshift(todo);
     });
 
-    yield db.insert(todosTable).values(todo);
+    // `.execute()` is required, not optional: Drizzle query builders are lazy
+    // thenables (not real Promises), and Solid's action generator only drives
+    // genuine Promises — yielding the bare builder silently never runs the
+    // write. `.execute()` returns a real Promise so the insert actually fires.
+    yield db.insert(todosTable).values(todo).execute();
 
     refresh(todos);
     onWriteCommitted();
@@ -52,7 +56,7 @@ function build() {
       }
     });
 
-    yield db.update(todosTable).set({ done: nextDone, updatedAt: now }).where(eq(todosTable.id, id));
+    yield db.update(todosTable).set({ done: nextDone, updatedAt: now }).where(eq(todosTable.id, id)).execute();
 
     refresh(todos);
     onWriteCommitted();
@@ -64,7 +68,7 @@ function build() {
       if (i >= 0) draft.splice(i, 1);
     });
 
-    yield db.delete(todosTable).where(eq(todosTable.id, id));
+    yield db.delete(todosTable).where(eq(todosTable.id, id)).execute();
 
     refresh(todos);
     onWriteCommitted();
@@ -75,7 +79,7 @@ function build() {
       for (let i = draft.length - 1; i >= 0; i--) if (draft[i].done) draft.splice(i, 1);
     });
 
-    yield db.delete(todosTable).where(eq(todosTable.done, true));
+    yield db.delete(todosTable).where(eq(todosTable.done, true)).execute();
 
     refresh(todos);
     onWriteCommitted();
