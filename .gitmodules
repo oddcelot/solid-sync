@@ -1,0 +1,4 @@
+[submodule "vendor/solid"]
+	path = vendor/solid
+	url = https://github.com/solidjs/solid.git
+	branch = next
