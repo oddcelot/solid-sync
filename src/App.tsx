@@ -1,22 +1,48 @@
-import { createSignal, createMemo } from "solid-js";
+import { Errored, Loading, onSettled } from "solid-js";
+import { sync } from "./state/sync";
+import Toolbar from "./components/Toolbar";
+import TodoBoard from "./components/TodoBoard";
+import SyncInspector from "./components/SyncInspector";
+import RemoteConfig from "./components/RemoteConfig";
 
 export default function App() {
-  const [count, setCount] = createSignal(0);
-  // Derive, don't write back (Solid 2.0: no writes in owned scope).
-  const doubled = createMemo(() => count() * 2);
+  // Pull initial stats once the tree has settled (DB connected).
+  onSettled(() => {
+    void sync.refreshStats();
+  });
 
   return (
-    <main class="app">
-      <h1>solid-sync</h1>
-      <p>SolidJS 2.0 (beta) + Vite 8</p>
-      <button
-        type="button"
-        // Writes belong in event handlers, not the component body.
-        onClick={() => setCount((c) => c + 1)}
-        class={["counter", { active: count() > 0 }]}
-      >
-        count {count()} · doubled {doubled()}
-      </button>
-    </main>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1>Sync Lab</h1>
+          <p>Local-first tasks on SolidJS 2.0 + Turso embedded sync</p>
+        </div>
+        <Toolbar />
+      </header>
+
+      <main class="layout">
+        <Errored
+          fallback={(err, reset) => (
+            <section class="board fatal">
+              <h2>Couldn't open the database</h2>
+              <pre>{err instanceof Error ? err.message : String(err)}</pre>
+              <button class="btn primary" type="button" onClick={reset}>
+                Retry
+              </button>
+            </section>
+          )}
+        >
+          <Loading fallback={<section class="board loading">Booting local database…</section>}>
+            <TodoBoard />
+          </Loading>
+        </Errored>
+
+        <aside class="sidebar">
+          <SyncInspector />
+          <RemoteConfig />
+        </aside>
+      </main>
+    </div>
   );
 }
